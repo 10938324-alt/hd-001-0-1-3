@@ -218,9 +218,38 @@ textarea {
 }
 
 .activity-card {
+  position: relative;
   display: grid;
   grid-template-columns: 210px 1fr;
   overflow: hidden;
+  transition: opacity 0.2s ease;
+}
+
+.activity-card.is-ended {
+  opacity: 0.78;
+}
+
+.activity-card.is-ended .activity-photo {
+  filter: grayscale(0.4);
+}
+
+.ended-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: #475467;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
 }
 
 .activity-photo {
@@ -328,6 +357,34 @@ textarea {
 .card-actions {
   justify-content: flex-start;
   margin-top: 14px;
+  gap: 10px;
+}
+
+.join-btn {
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: 7px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.join-btn.can-join {
+  color: #ffffff;
+  background: #0f766e;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+}
+
+.join-btn.can-join:hover {
+  background: #0d6b63;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.3);
+}
+
+.join-btn.is-disabled {
+  color: #667085;
+  background: #e5e7eb;
+  cursor: not-allowed;
+  opacity: 0.9;
 }
 
 .detail-box {

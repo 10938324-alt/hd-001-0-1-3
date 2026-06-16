@@ -96,7 +96,15 @@ export function useBoard() {
     return state.activities
       .filter((activity) => favoriteIds.has(activity.id))
       .map((activity) => ({ ...activity, meta: getActivityMeta(activity) }))
-      .sort((a, b) => new Date(b.meetupTime) - new Date(a.meetupTime))
+      .sort((a, b) => {
+        if (a.meta.isEnded !== b.meta.isEnded) {
+          return a.meta.isEnded ? 1 : -1
+        }
+        if (a.meta.isEnded) {
+          return new Date(b.meetupTime) - new Date(a.meetupTime)
+        }
+        return new Date(a.meetupTime) - new Date(b.meetupTime)
+      })
   })
 
   function addActivity(payload) {

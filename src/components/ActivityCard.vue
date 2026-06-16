@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { formatDateTime } from '../utils/date'
 
 const props = defineProps({
@@ -11,6 +11,7 @@ const props = defineProps({
 
 const emit = defineEmits(['join', 'favorite', 'review', 'status'])
 
+const detailRef = ref(null)
 const joinForm = reactive({
   name: '',
   contact: '',
@@ -29,6 +30,13 @@ const canJoin = computed(() => {
 
 const canReview = computed(() => props.meta.isEnded)
 
+const joinButtonText = computed(() => {
+  if (props.meta.isEnded) return '活动已结束'
+  if (props.meta.isDeadlinePast) return '报名已截止'
+  if (props.meta.isFull || props.activity.status === '已满员') return '已满员'
+  return '立即报名'
+})
+
 function submitJoin() {
   emit('join', props.activity.id, { ...joinForm })
   Object.assign(joinForm, { name: '', contact: '', note: '' })
@@ -38,10 +46,17 @@ function submitReview() {
   emit('review', props.activity.id, { ...reviewForm })
   Object.assign(reviewForm, { activityRating: 5, organizerRating: 5, content: '' })
 }
+
+function openDetailAndJoin() {
+  if (detailRef.value) {
+    detailRef.value.open = true
+  }
+}
 </script>
 
 <template>
-  <article class="activity-card">
+  <article :class="['activity-card', { 'is-ended': meta.isEnded }]">
+    <div v-if="meta.isEnded" class="ended-badge">已结束</div>
     <img v-if="activity.photo" class="activity-photo" :src="activity.photo" alt="活动照片" />
     <div class="card-main">
       <div class="card-topline">
@@ -61,7 +76,9 @@ function submitReview() {
       </div>
 
       <div class="status-row">
-        <strong :class="['status', activity.status]">{{ activity.status }}</strong>
+        <strong :class="['status', meta.isEnded ? '已结束' : activity.status]">
+          {{ meta.isEnded ? '已结束' : activity.status }}
+        </strong>
         <span>发起人：{{ activity.organizer }}</span>
         <span>评分：{{ meta.rating || '暂无' }}</span>
       </div>
@@ -77,6 +94,15 @@ function submitReview() {
       </div>
 
       <div class="card-actions">
+        <button
+          class="join-btn"
+          :class="{ 'can-join': canJoin, 'is-disabled': !canJoin }"
+          type="button"
+          :disabled="!canJoin"
+          @click="openDetailAndJoin"
+        >
+          {{ joinButtonText }}
+        </button>
         <select :value="activity.status" @change="emit('status', activity.id, $event.target.value)">
           <option>招募中</option>
           <option>已满员</option>
@@ -84,7 +110,7 @@ function submitReview() {
         </select>
       </div>
 
-      <details class="detail-box">
+      <details ref="detailRef" class="detail-box">
         <summary>详情、报名与评价</summary>
 
         <div class="detail-grid">
