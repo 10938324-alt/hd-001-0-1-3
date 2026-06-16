@@ -11,6 +11,7 @@ const {
   registrationsByActivity,
   rankedActivities,
   myJoinedActivities,
+  myFavoriteActivities,
   addActivity,
   updateActivityStatus,
   addRegistration,
@@ -64,6 +65,12 @@ function onCreate(payload) {
   activeView.value = 'activities'
   flash('活动已发布')
 }
+
+function onFavoriteToggle(activityId) {
+  const isFavorited = state.favorites.includes(activityId)
+  toggleFavorite(activityId)
+  flash(isFavorited ? '已取消收藏' : '已收藏')
+}
 </script>
 
 <template>
@@ -75,6 +82,7 @@ function onCreate(payload) {
       </div>
       <nav aria-label="主导航">
         <button :class="{ active: activeView === 'activities' }" @click="activeView = 'activities'">活动</button>
+        <button :class="{ active: activeView === 'favorites' }" @click="activeView = 'favorites'">收藏</button>
         <button :class="{ active: activeView === 'publish' }" @click="activeView = 'publish'">发布</button>
         <button :class="{ active: activeView === 'rank' }" @click="activeView = 'rank'">排行</button>
         <button :class="{ active: activeView === 'mine' }" @click="activeView = 'mine'">我的</button>
@@ -146,6 +154,36 @@ function onCreate(payload) {
             <span>{{ activity.joined }} 人 · {{ activity.rating || '暂无评分' }}</span>
           </li>
         </ol>
+      </div>
+    </section>
+
+    <section v-else-if="activeView === 'favorites'" class="single-column">
+      <div class="panel favorites-header">
+        <div class="section-title">
+          <h2>我的收藏</h2>
+          <span>{{ myFavoriteActivities.length }} 个收藏活动</span>
+        </div>
+        <p class="favorites-subtitle">按活动日期从近到远排列，已结束活动保留便于回顾</p>
+      </div>
+      <section v-if="myFavoriteActivities.length" class="activity-list">
+        <ActivityCard
+          v-for="activity in myFavoriteActivities"
+          :key="activity.id"
+          :activity="activity"
+          :meta="activity.meta"
+          :registrations="registrationsByActivity[activity.id] || []"
+          :reviews="getReviews(activity.id)"
+          @favorite="onFavoriteToggle"
+          @join="onJoin"
+          @review="onReview"
+          @status="updateActivityStatus"
+        />
+      </section>
+      <div v-else class="panel empty-favorites">
+        <div class="empty-icon">☆</div>
+        <h3>还没有收藏的活动</h3>
+        <p>去活动列表逛逛，点击卡片右上角的「☆ 收藏」按钮，把感兴趣的活动保存到这里吧。</p>
+        <button class="primary" @click="activeView = 'activities'">去看看活动</button>
       </div>
     </section>
 

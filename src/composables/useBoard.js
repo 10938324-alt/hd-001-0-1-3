@@ -91,6 +91,14 @@ export function useBoard() {
       .map((activity) => ({ ...activity, meta: getActivityMeta(activity) }))
   })
 
+  const myFavoriteActivities = computed(() => {
+    const favoriteIds = new Set(state.favorites)
+    return state.activities
+      .filter((activity) => favoriteIds.has(activity.id))
+      .map((activity) => ({ ...activity, meta: getActivityMeta(activity) }))
+      .sort((a, b) => new Date(b.meetupTime) - new Date(a.meetupTime))
+  })
+
   function addActivity(payload) {
     state.activities.unshift(createActivity(payload))
   }
@@ -144,6 +152,7 @@ export function useBoard() {
     reviewsByActivity,
     rankedActivities,
     myJoinedActivities,
+    myFavoriteActivities,
     addActivity,
     updateActivityStatus,
     addRegistration,

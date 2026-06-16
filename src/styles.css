@@ -421,6 +421,44 @@ summary {
   gap: 10px;
 }
 
+.favorites-header {
+  margin-bottom: 16px;
+}
+
+.favorites-subtitle {
+  margin: 8px 0 0;
+  color: #667085;
+  font-size: 14px;
+}
+
+.empty-favorites {
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.empty-icon {
+  font-size: 48px;
+  color: #d0d5dd;
+  margin-bottom: 16px;
+}
+
+.empty-favorites h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: #1f2933;
+}
+
+.empty-favorites p {
+  margin: 0 0 20px;
+  color: #667085;
+  line-height: 1.6;
+}
+
+.empty-favorites .primary {
+  min-height: 42px;
+  padding: 0 24px;
+}
+
 @media (max-width: 860px) {
   .app-header,
   .content-layout,
